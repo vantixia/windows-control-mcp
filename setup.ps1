@@ -1,5 +1,6 @@
 # Rebuilds the venv and registers windows-control with Claude Code on a new machine.
 # Run from anywhere:  powershell -ExecutionPolicy Bypass -File .\setup.ps1
+param([switch]$NoRegister)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $venvPy = Join-Path $root '.venv\Scripts\python.exe'
@@ -25,6 +26,14 @@ if (Test-Path (Join-Path $root '.venv')) { Remove-Item -Recurse -Force (Join-Pat
 
 Write-Host 'Running tests...'
 & $venvPy -m pytest -q $root
+
+$serverPy = Join-Path $root 'server.py'
+if ($NoRegister) {
+    Write-Host 'Skipping Claude Code registration. Use these in your agent MCP config (stdio):'
+    Write-Host "  command: $venvPy"
+    Write-Host "  args:    $serverPy"
+    exit 0
+}
 
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     Write-Warning 'claude CLI not found. Register manually:'
